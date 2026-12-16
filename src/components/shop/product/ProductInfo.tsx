@@ -47,7 +47,6 @@ export function ProductInfo({
 
     const isbike = product.product_type === "bike";
     const colors = isbike ? product.bike_colors : [];
-    const isTrek = product.brand?.trim().toLowerCase() === "trek" || product.name?.toLowerCase().includes("trek");
 
     // Size options with variant metadata (falls back cleanly to `sizes` array)
     const sizeOptions = isbike
@@ -82,8 +81,7 @@ export function ProductInfo({
               hasAnyStockAcrossSizes: !Boolean(product.is_out_of_stock) && Number(product.stock ?? 0) > 0,
           };
 
-    const { currentPrice: price, originalPrice, discountPercent, isOutOfStock, stockCount, hasAnyStockAcrossSizes } = pricing;
-    const isComingSoon = isTrek && !hasAnyStockAcrossSizes;
+    const { currentPrice: price, originalPrice, isOutOfStock, stockCount } = pricing;
     const maxQuantity = product.online_purchase_enabled && !isOutOfStock && stockCount > 0 ? stockCount : undefined;
 
     const handleSelectSize = (size: string) => {
@@ -125,11 +123,9 @@ export function ProductInfo({
 
         if (isOutOfStock) {
             toast.error(
-                isComingSoon
-                    ? "This product is coming soon"
-                    : isbike && selectedSize
-                        ? `Size ${selectedSize} is currently out of stock`
-                        : "This product is currently out of stock"
+                isbike && selectedSize
+                    ? `Size ${selectedSize} is coming soon`
+                    : "This product is coming soon"
             );
             return;
         }
@@ -272,35 +268,14 @@ export function ProductInfo({
                                 </span>
                             )}
                         </div>
-
-                        {/* Discount Badge */}
-                        {discountPercent > 0 && (
-                            <span className="bg-emerald-500 text-white px-2.5 py-0.5 rounded-full text-xs font-bold">
-                                -{discountPercent}%
-                            </span>
-                        )}
                     </div>
 
                     {/* Stock Availability Badge */}
                     <div>
                         {isOutOfStock ? (
-                            isComingSoon ? (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-full">
-                                    <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                                    Coming Soon
-                                </span>
-                            ) : (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 rounded-full">
-                                    <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                                    {isbike && selectedSize ? `Out of Stock for Size ${selectedSize}` : "Out of Stock"}
-                                </span>
-                            )
-                        ) : stockCount <= 3 ? (
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-full">
-                                <span className="w-2 h-2 rounded-full bg-amber-500" />
-                                {isbike && selectedSize
-                                    ? `Only ${stockCount} left in size ${selectedSize} — order soon!`
-                                    : `Only ${stockCount} left in stock — order soon!`}
+                                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                                Coming Soon
                             </span>
                         ) : (
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-full">
@@ -468,7 +443,7 @@ export function ProductInfo({
                         <button
                             disabled
                             className="h-14 rounded-full bg-zinc-300 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-400 font-semibold text-base cursor-not-allowed">
-                            {isComingSoon ? "Coming Soon" : "Out of Stock"}
+                            Coming Soon
                         </button>
                     </div>
 

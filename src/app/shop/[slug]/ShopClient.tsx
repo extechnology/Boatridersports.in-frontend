@@ -53,6 +53,16 @@ export default function ShopClient({ products, type, totalCount, currentPage, to
     const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
     const [isPending, startTransition] = useTransition();
 
+    // Lock body scroll when mobile filter drawer is open
+    useEffect(() => {
+        if (!isMobileFilterOpen) return;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+            document.body.style.overflow = previousOverflow;
+        };
+    }, [isMobileFilterOpen]);
+
 
 
     // Get Filter Sidebar
@@ -109,7 +119,7 @@ export default function ShopClient({ products, type, totalCount, currentPage, to
     };
 
     useEffect(() => {
-        if (!isAccessories || searchInputState.immediate) return;
+        if (searchInputState.immediate) return;
         if (searchInputState.syncedName !== urlSearchName) return;
 
         const trimmed = searchInputState.text.trim();
@@ -130,7 +140,7 @@ export default function ShopClient({ products, type, totalCount, currentPage, to
         }, 450);
 
         return () => clearTimeout(timer);
-    }, [isAccessories, searchInputState, urlSearchName, searchParams, pathname, router]);
+    }, [searchInputState, urlSearchName, searchParams, pathname, router]);
 
 
 
@@ -309,48 +319,86 @@ export default function ShopClient({ products, type, totalCount, currentPage, to
 
 
 
+    const searchPlaceholder = isAccessories
+        ? "Search spares, model name or model no..."
+        : "Search bikes by name, brand or model...";
+    const searchAriaLabel = isAccessories ? "Search accessories" : "Search bikes";
+
     return (
 
 
         <div className="min-h-screen bg-white dark:bg-black font-sans text-zinc-900 dark:text-zinc-100">
 
 
-            <div className="container mx-auto px-4 py-16">
+            <div className="container mx-auto px-3 sm:px-4 lg:px-6 pt-20 pb-12 lg:pt-24 lg:pb-16">
 
 
-                <div className="flex flex-col lg:flex-row gap-4 relative">
+                <div className="flex flex-col lg:flex-row gap-3.5 lg:gap-6 relative items-start">
+
+
+                    {/* Mobile Search Bar */}
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            applySearch(searchValue);
+                        }}
+                        className="relative w-full lg:hidden"
+                    >
+                        <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                            type="search"
+                            enterKeyHint="search"
+                            value={searchValue}
+                            onChange={(e) => handleSearchInputChange(e.target.value)}
+                            placeholder={searchPlaceholder}
+                            aria-label={searchAriaLabel}
+                            className="w-full h-11 pl-10 pr-10 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 shadow-xs focus:outline-none focus:ring-2 focus:ring-black/15 dark:focus:ring-white/20 transition [&::-webkit-search-cancel-button]:hidden"
+                        />
+                        {searchValue && (
+                            <button
+                                type="button"
+                                onClick={() => applySearch("")}
+                                aria-label="Clear search"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        )}
+                    </form>
 
 
                     {/* Mobile Actions Bar */}
-                    <div className="flex flex-wrap items-center justify-between gap-4 lg:hidden sticky top-4 z-40 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xl ring-1 ring-black/5">
+                    <div className="flex items-center justify-between gap-2.5 lg:hidden sticky top-[68px] z-30 w-full bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl px-3 py-2.5 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 shadow-lg ring-1 ring-black/5">
 
 
                         <Button
                             variant="default"
-                            size="lg"
                             onClick={() => setIsMobileFilterOpen(true)}
-                            className="gap-2 bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black rounded-full"
+                            className="h-10 px-3.5 sm:px-4 gap-2 bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black rounded-xl font-semibold text-xs sm:text-sm shrink-0"
                         >
 
                             <SlidersHorizontal className="w-4 h-4" />
                             Filters
                             {activeFilterPills.length > 0 && (
-                                <span className="ml-1 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold bg-white text-black dark:bg-black dark:text-white">
+                                <span className="ml-0.5 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold bg-white text-black dark:bg-black dark:text-white">
                                     {activeFilterPills.length}
                                 </span>
                             )}
 
                         </Button>
 
+                        <span className="hidden min-[380px]:inline-flex text-xs font-medium text-zinc-500 truncate">
+                            <strong className="text-zinc-900 dark:text-white mr-1">{totalCount}</strong> items
+                        </span>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2 min-w-0">
 
                             <Select value={sortBy} onValueChange={handleSortChange}>
 
-                                <SelectTrigger className="w-36 sm:w-40 h-11 rounded-full border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 cursor-pointer shadow-xs">
+                                <SelectTrigger className="w-[136px] sm:w-44 h-10 rounded-xl border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/70 cursor-pointer shadow-none">
 
-                                    <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide">
-                                        <ArrowUpDown className="w-3 h-3 text-zinc-500 shrink-0" />
+                                    <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide truncate">
+                                        <ArrowUpDown className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                                         <SelectValue placeholder="SORT">
                                             {sortBy === "All" ? "SORT" : sortBy}
                                         </SelectValue>
@@ -377,41 +425,38 @@ export default function ShopClient({ products, type, totalCount, currentPage, to
 
 
                     {/* Desktop Sidebar */}
-                    <aside className="hidden lg:block w-80 shrink-0 sticky top-16 h-[calc(100vh-6rem)]">
+                    <aside className="hidden lg:flex flex-col w-72 xl:w-80 shrink-0 sticky top-20 h-[calc(100vh-6rem)] rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs overflow-hidden">
 
-                        <div className="flex h-full flex-col bg-white dark:bg-zinc-900">
+                        <div className="flex items-center justify-between px-4 py-3.5 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
+                            <h2 className="text-base font-bold flex items-center gap-2 tracking-tight">
+                                <Filter className="w-4 h-4" /> Filters
+                            </h2>
+                            <span className="text-xs font-bold bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-full text-zinc-600 dark:text-zinc-300">
+                                {totalCount} Items
+                            </span>
+                        </div>
 
-                            <div className="flex items-center justify-between px-4 py-4 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
-                                <h2 className="text-lg font-bold flex items-center gap-2 tracking-tight">
-                                    <Filter className="w-5 h-5" /> Filters
-                                </h2>
-                                <span className="text-xs font-bold bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded-md text-zinc-500">
-                                    {totalCount} Items
-                                </span>
-                            </div>
+                        <div className="flex-1 min-h-0 overflow-hidden">
 
-                            <div className="flex-1 overflow-y-auto">
+                            {isLoading && <FilterSidebarSkeleton className="w-full" />}
 
-                                {isLoading && <FilterSidebarSkeleton className="w-full lg:w-[320px]" />}
+                            {isError && (
+                                <FilterSidebarError onRetry={() => refetch()} />
+                            )}
 
-                                {isError && (
-                                    <FilterSidebarError onRetry={() => refetch()} />
-                                )}
+                            {filterData && (
 
-                                {filterData && (
+                                <FilterSidebar
+                                    categoriesData={filterData}
+                                    searchParams={searchParams}
+                                    onToggle={toggleParam}
+                                    onSetRange={setRange}
+                                    onClearAll={clearAllFilters}
+                                    totalCount={totalCount}
+                                    activeFilterCount={activeFilterPills.length}
+                                />
 
-                                    <FilterSidebar
-                                        className="p-2"
-                                        categoriesData={filterData}
-                                        searchParams={searchParams}
-                                        onToggle={toggleParam}
-                                        onSetRange={setRange}
-                                        onClearAll={clearAllFilters}
-                                    />
-
-                                )}
-
-                            </div>
+                            )}
 
                         </div>
 
@@ -430,18 +475,18 @@ export default function ShopClient({ products, type, totalCount, currentPage, to
                                     animate={{ opacity: 1 }}
                                     exit={{ opacity: 0 }}
                                     onClick={() => setIsMobileFilterOpen(false)}
-                                    className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 lg:hidden"
+                                    className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] lg:hidden"
                                 />
 
                                 <motion.div
                                     initial={{ x: "100%" }}
                                     animate={{ x: 0 }}
                                     exit={{ x: "100%" }}
-                                    transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                                    className="fixed top-0 right-0 h-full w-full max-w-sm bg-white dark:bg-zinc-900 shadow-2xl z-50 lg:hidden overflow-hidden"
+                                    transition={{ type: "spring", damping: 28, stiffness: 260 }}
+                                    className="fixed top-0 right-0 h-dvh w-[90vw] max-w-sm rounded-l-2xl bg-white dark:bg-zinc-900 shadow-2xl z-[60] lg:hidden overflow-hidden flex flex-col"
                                 >
 
-                                    {isLoading && <FilterSidebarSkeleton className="w-full lg:w-[320px]" />}
+                                    {isLoading && <FilterSidebarSkeleton className="w-full" />}
 
                                     {isError && (
                                         <FilterSidebarError onRetry={() => refetch()} />
@@ -450,13 +495,14 @@ export default function ShopClient({ products, type, totalCount, currentPage, to
                                     {filterData && (
 
                                         <FilterSidebar
-                                            className="p-2"
                                             onClose={() => setIsMobileFilterOpen(false)}
                                             categoriesData={filterData}
                                             searchParams={searchParams}
                                             onToggle={toggleParam}
                                             onSetRange={setRange}
                                             onClearAll={clearAllFilters}
+                                            totalCount={totalCount}
+                                            activeFilterCount={activeFilterPills.length}
                                         />
 
                                     )}
@@ -473,76 +519,75 @@ export default function ShopClient({ products, type, totalCount, currentPage, to
 
 
                     {/* Main Content */}
-                    <main className="flex-1 mt-4">
+                    <main className="flex-1 w-full min-w-0">
 
 
-                        {/* Accessory Search + Sort Toolbar */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
-                                {isAccessories && (
-                                    <form
-                                        onSubmit={(e) => {
-                                            e.preventDefault();
-                                            applySearch(searchValue);
-                                        }}
-                                        className="relative w-full sm:max-w-md"
-                                    >
-                                        <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                                        <input
-                                            type="text"
-                                            value={searchValue}
-                                            onChange={(e) => handleSearchInputChange(e.target.value)}
-                                            placeholder="Search spares, model name or model no..."
-                                            aria-label="Search accessories"
-                                            className="w-full h-10 pl-10 pr-9 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-black/15 dark:focus:ring-white/20 transition"
-                                        />
-                                        {searchValue && (
-                                            <button
-                                                type="button"
-                                                onClick={() => applySearch("")}
-                                                aria-label="Clear search"
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
-                                            >
-                                                <X className="w-4 h-4" />
-                                            </button>
-                                        )}
-                                    </form>
-                                )}
+                        {/* Desktop Search + Sort Toolbar & Results Count */}
+                        <div className="flex flex-col gap-2.5 mb-5">
+                            <div className="hidden lg:flex items-center justify-between gap-4">
+                                <form
+                                    onSubmit={(e) => {
+                                        e.preventDefault();
+                                        applySearch(searchValue);
+                                    }}
+                                    className="relative w-full max-w-lg"
+                                >
+                                    <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                    <input
+                                        type="search"
+                                        enterKeyHint="search"
+                                        value={searchValue}
+                                        onChange={(e) => handleSearchInputChange(e.target.value)}
+                                        placeholder={searchPlaceholder}
+                                        aria-label={searchAriaLabel}
+                                        className="w-full h-11 pl-10 pr-9 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-black/15 dark:focus:ring-white/20 transition [&::-webkit-search-cancel-button]:hidden"
+                                    />
+                                    {searchValue && (
+                                        <button
+                                            type="button"
+                                            onClick={() => applySearch("")}
+                                            aria-label="Clear search"
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+                                        >
+                                            <X className="w-4 h-4" />
+                                        </button>
+                                    )}
+                                </form>
 
-                                <p className="text-sm font-medium text-zinc-500 whitespace-nowrap">
-                                    Showing <span className="text-black dark:text-white font-bold">{products.length}</span>
-                                    {totalCount > products.length && (
-                                        <> of <span className="text-black dark:text-white font-bold">{totalCount}</span></>
-                                    )}{" "}
-                                    results
-                                </p>
+                                <div className="flex items-center gap-3 shrink-0">
+                                    <span className="text-sm font-medium text-zinc-500">Sort by:</span>
+                                    <Select value={sortBy} onValueChange={handleSortChange}>
+                                        <SelectTrigger className="w-45 bg-transparent border-zinc-200 dark:border-zinc-800 rounded-full cursor-pointer">
+                                            <SelectValue placeholder="Featured">
+                                                {sortBy === "All" ? "Featured" : sortBy}
+                                            </SelectValue>
+                                        </SelectTrigger>
+                                        <SelectContent position="popper" align="end" sideOffset={6} className="z-50 min-w-45">
+                                            <SelectItem value="All">All</SelectItem>
+                                            {availableSpecialTags.map(option => (
+                                                <SelectItem key={option} value={option}>
+                                                    {option}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
                             </div>
 
-                            <div className="hidden lg:flex items-center gap-3 shrink-0">
-                                <span className="text-sm font-medium text-zinc-500">Sort by:</span>
-                                <Select value={sortBy} onValueChange={handleSortChange} >
-                                    <SelectTrigger className="w-45 bg-transparent border-zinc-200 dark:border-zinc-800 rounded-full cursor-pointer">
-                                        <SelectValue placeholder="Featured">
-                                            {sortBy === "All" ? "Featured" : sortBy}
-                                        </SelectValue>
-                                    </SelectTrigger>
-                                    <SelectContent position="popper" align="end" sideOffset={6} className="z-50 min-w-45">
-                                        <SelectItem value="All">All</SelectItem>
-                                        {availableSpecialTags.map(option => (
-                                            <SelectItem key={option} value={option}>
-                                                {option}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                            <p className="text-xs sm:text-sm font-medium text-zinc-500 whitespace-nowrap">
+                                Showing <span className="text-black dark:text-white font-bold">{products.length}</span>
+                                {totalCount > products.length && (
+                                    <> of <span className="text-black dark:text-white font-bold">{totalCount}</span></>
+                                )}{" "}
+                                results
+                            </p>
                         </div>
 
 
                         {/* Active Filter Tags */}
                         {activeFilterPills.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-2 mb-5 p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800">
-                                <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 mr-1">
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-5 p-2.5 sm:p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800">
+                                <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-400 mr-0.5 sm:mr-1">
                                     Active:
                                 </span>
 
@@ -551,18 +596,18 @@ export default function ShopClient({ products, type, totalCount, currentPage, to
                                         key={pill.id}
                                         type="button"
                                         onClick={pill.onRemove}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:border-red-400 dark:hover:border-red-500 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
+                                        className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-[11px] sm:text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:border-red-400 dark:hover:border-red-500 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer max-w-full"
                                     >
-                                        <span className="text-zinc-400">{pill.label}:</span>
-                                        <span className="font-semibold">{pill.value}</span>
-                                        <X className="w-3.5 h-3.5 ml-0.5" />
+                                        <span className="text-zinc-400 shrink-0">{pill.label}:</span>
+                                        <span className="font-semibold truncate">{pill.value}</span>
+                                        <X className="w-3.5 h-3.5 shrink-0" />
                                     </button>
                                 ))}
 
                                 <button
                                     type="button"
                                     onClick={clearAllFilters}
-                                    className="ml-auto text-xs font-bold text-red-600 dark:text-red-400 hover:underline px-2 py-1 cursor-pointer"
+                                    className="ml-auto text-xs font-bold text-red-600 dark:text-red-400 hover:underline px-2 py-1 cursor-pointer shrink-0"
                                 >
                                     Clear All
                                 </button>
@@ -577,17 +622,17 @@ export default function ShopClient({ products, type, totalCount, currentPage, to
                         {/* Pagination */}
                         {totalCount > 0 && totalpages > 1 && (
 
-                            <div className="mt-12 flex flex-col items-center gap-6">
+                            <div className="mt-10 sm:mt-12 flex flex-col items-center gap-4 sm:gap-6">
 
                                 <Pagination>
 
-                                    <PaginationContent className="gap-2 sm:gap-3">
+                                    <PaginationContent className="flex-wrap justify-center gap-1.5 sm:gap-2.5">
 
                                         <PaginationItem>
                                             <PaginationPrevious
                                                 onClick={() => handlePageChange(currentPage - 1)}
                                                 className={cn(
-                                                    "h-10 w-10 sm:w-auto sm:px-4 rounded-xl border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all",
+                                                    "h-9 w-9 sm:h-10 sm:w-auto sm:px-4 rounded-xl border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all",
                                                     currentPage === 1 ? "pointer-events-none opacity-40" : "cursor-pointer"
                                                 )}
                                             />
@@ -602,7 +647,7 @@ export default function ShopClient({ products, type, totalCount, currentPage, to
                                                         onClick={() => handlePageChange(page as number)}
                                                         isActive={currentPage === page}
                                                         className={cn(
-                                                            "h-10 w-10 rounded-xl transition-all cursor-pointer font-bold",
+                                                            "h-9 w-9 sm:h-10 sm:w-10 rounded-xl transition-all cursor-pointer font-bold text-xs sm:text-sm",
                                                             currentPage === page
                                                                 ? "bg-black text-white dark:bg-white dark:text-black shadow-lg shadow-black/10 dark:shadow-white/10 hover:bg-zinc-800 dark:hover:bg-zinc-200"
                                                                 : "border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
@@ -618,7 +663,7 @@ export default function ShopClient({ products, type, totalCount, currentPage, to
                                             <PaginationNext
                                                 onClick={() => handlePageChange(currentPage + 1)}
                                                 className={cn(
-                                                    "h-10 w-10 sm:w-auto sm:px-4 rounded-xl border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all",
+                                                    "h-9 w-9 sm:h-10 sm:w-auto sm:px-4 rounded-xl border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all",
                                                     currentPage === totalpages ? "pointer-events-none opacity-40" : "cursor-pointer"
                                                 )}
                                             />

@@ -29,7 +29,6 @@ import {
     getDeliveryMessage,
     getDeliveryWindow,
     getOrderDiscount,
-    getOrderDiscountPercentage,
     getOrderItemDisplay,
     getOrderItemsSubtotal,
     getOrderStatusAccent,
@@ -203,7 +202,6 @@ export default function OrdersSection() {
                                 const orderNumber = orders.findIndex((item) => item.id === order.id) + 1 || index + 1;
                                 const subtotal = getOrderItemsSubtotal(order);
                                 const discount = getOrderDiscount(order);
-                                const discountPercent = getOrderDiscountPercentage(order);
                                 const accent = getOrderStatusAccent(order.status);
 
                                 return (
@@ -302,7 +300,7 @@ export default function OrdersSection() {
                                                     <BadgePercent className="w-5 h-5 shrink-0 mt-0.5" />
                                                     <div>
                                                         <p className="font-semibold">You saved {formatCurrency(discount)} on this order</p>
-                                                        <p className="text-sm text-green-800">{discountPercent}% discount applied at checkout</p>
+                                                        <p className="text-sm text-green-800">Discount applied at checkout</p>
                                                     </div>
                                                 </div>
                                             )}

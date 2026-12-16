@@ -180,8 +180,6 @@ const ACCESSORY_SPEC_FIELDS: Array<{
 }> = [
     { key: "model_name", label: "Model Name" },
     { key: "model_no", label: "Model No." },
-    { key: "category", label: "Category" },
-    { key: "sub_category", label: "Sub Category" },
     { key: "speed", label: "Speed" },
     { key: "tire_type", label: "Tire Type" },
     { key: "hub_width", label: "Hub Width" },

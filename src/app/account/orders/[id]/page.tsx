@@ -32,7 +32,6 @@ import {
     getDeliveryMessage,
     getDeliveryWindow,
     getOrderDiscount,
-    getOrderDiscountPercentage,
     getOrderItemDisplay,
     getOrderItemsSubtotal,
     getOrderStatusAccent,
@@ -147,7 +146,6 @@ function OrderDetailsContent() {
     const canTrack = Boolean(summary.trackingId);
     const orderNumber = orders.findIndex((item) => item.id === order.id) + 1 || 1;
     const accent = getOrderStatusAccent(order.status);
-    const discountPercent = getOrderDiscountPercentage(order);
 
     return (
         <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 pt-20 pb-8">
@@ -350,7 +348,7 @@ function OrderDetailsContent() {
                                     <BadgePercent className="w-5 h-5 shrink-0 mt-0.5" />
                                     <div>
                                         <p className="font-semibold">You saved {formatCurrency(summary.discount)}</p>
-                                        <p className="text-sm text-green-800">{discountPercent}% discount applied</p>
+                                        <p className="text-sm text-green-800">Discount applied</p>
                                     </div>
                                 </div>
                             )}

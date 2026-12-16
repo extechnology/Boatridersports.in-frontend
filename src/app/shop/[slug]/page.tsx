@@ -90,21 +90,23 @@ export default async function ShopPage({ params, searchParams, }: { params: { sl
 
         if (!value || key === "type") return;
 
+        const targetKey = key === "search" ? "name" : key;
+
         if (Array.isArray(value)) {
             value.forEach(v => {
-                if (v) query.append(key, v);
+                if (v) query.append(targetKey, v);
             });
             return;
         }
 
         // Split legacy comma-separated values
-        if (typeof value === "string" && value.includes(",")) {
+        if (typeof value === "string" && value.includes(",") && targetKey !== "name") {
             value.split(",").forEach(v => {
                 const trimmed = v.trim();
-                if (trimmed) query.append(key, trimmed);
+                if (trimmed) query.append(targetKey, trimmed);
             });
         } else {
-            query.append(key, value);
+            query.append(targetKey, value);
         }
 
     });

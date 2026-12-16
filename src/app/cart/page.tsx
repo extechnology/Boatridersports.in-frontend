@@ -205,7 +205,7 @@ function CartContent() {
 
                                     if (!product) return null;
 
-                                    const { unitPrice, originalUnitPrice, hasDiscount, discountPercent } = getCartItemPricing(item);
+                                    const { unitPrice, originalUnitPrice, hasDiscount } = getCartItemPricing(item);
 
                                     let imageUrl = product?.featured_image;
 
@@ -277,16 +277,9 @@ function CartContent() {
                                                                         ₹{unitPrice.toLocaleString("en-IN")}
                                                                     </p>
                                                                     {hasDiscount && (
-                                                                        <>
-                                                                            <p className="text-sm text-gray-400 line-through">
-                                                                                ₹{originalUnitPrice.toLocaleString("en-IN")}
-                                                                            </p>
-                                                                            {discountPercent > 0 && (
-                                                                                <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded-md text-xs font-bold">
-                                                                                    {discountPercent}% OFF
-                                                                                </span>
-                                                                            )}
-                                                                        </>
+                                                                        <p className="text-sm text-gray-400 line-through">
+                                                                            ₹{originalUnitPrice.toLocaleString("en-IN")}
+                                                                        </p>
                                                                     )}
                                                                 </div>
                                                             </div>
@@ -325,7 +318,7 @@ function CartContent() {
                                                                                                 value={variant.size}
                                                                                                 disabled={outOfStock && !isCurrent}
                                                                                             >
-                                                                                                {variant.size}{outOfStock ? ' (Out of stock)' : ''}
+                                                                                                {variant.size}{outOfStock ? ' (Coming soon)' : ''}
                                                                                             </option>
                                                                                         );
                                                                                     })}

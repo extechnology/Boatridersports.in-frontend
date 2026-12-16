@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 import { BikeProduct, AccessoryProduct } from "@/types/product";
 import { ProductVideo } from "./ProductVideo";
 import { ProductPosterSlider } from "./ProductPosterSlider";
-import { getAccessorySpecEntries } from "@/lib/accessoriesFilter";
 
 
 
@@ -29,7 +28,6 @@ export function ProductDetails({ product, activeAccordion, toggleAccordion }: Pr
     const videoId = isBike ? product?.youtube_video_id : null;
     const posters = isBike ? product?.bike_posters : [];
     const specs = isBike ? product?.bike_spec_labels : [];
-    const accessorySpecs = !isBike ? getAccessorySpecEntries(product) : [];
     const downloads = isBike ? product?.bike_downloads : [];
 
 
@@ -51,30 +49,12 @@ export function ProductDetails({ product, activeAccordion, toggleAccordion }: Pr
 
 
 
-            {/* 2. Video Section (if available) */}
-            {videoId && (
-                <div>
-                    <ProductVideo videoId={videoId} />
-                </div>
-            )}
-
-
-
-            {/* 3. Product Posters Slider (if available) */}
-            {posters?.length > 0 && (
-                <div className="px-1 sm:px-2">
-                    <ProductPosterSlider posters={posters?.map(p => ({ image: p?.poster, title: p?.title, description: p?.description }))} />
-                </div>
-            )}
-
-
-
-            {/* 3. Specs Accordion */}
+            {/* 2. Technical Specs & Manuals Accordion */}
             <div className="space-y-1 px-3 sm:px-5">
 
 
-                {/* Technical Specs */}
-                {(isBike ? specs?.length > 0 : accessorySpecs.length > 0) && (
+                {/* Technical Specs (Bikes only) */}
+                {isBike && specs?.length > 0 && (
 
                     <div className="border-b border-zinc-200 dark:border-zinc-800">
 
@@ -110,59 +90,41 @@ export function ProductDetails({ product, activeAccordion, toggleAccordion }: Pr
                                     className="overflow-hidden"
                                 >
 
-                                    {isBike ? (
-                                        <div className="pb-8 space-y-10">
+                                    <div className="pb-8 space-y-10">
 
-                                            {specs?.map((spec) => (
+                                        {specs?.map((spec) => (
 
-                                                <div
-                                                    key={spec?.label}
-                                                    className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-4 md:gap-12 border-b border-zinc-200 dark:border-zinc-800 pb-6"
-                                                >
+                                            <div
+                                                key={spec?.label}
+                                                className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-4 md:gap-12 border-b border-zinc-200 dark:border-zinc-800 pb-6"
+                                            >
 
-                                                    {/* Spec Label */}
-                                                    <h4 className="font-bold text-lg text-zinc-900 dark:text-white">
-                                                        {spec?.label}
-                                                    </h4>
+                                                {/* Spec Label */}
+                                                <h4 className="font-bold text-lg text-zinc-900 dark:text-white">
+                                                    {spec?.label}
+                                                </h4>
 
 
-                                                    {/* Spec Values */}
-                                                    <div className="space-y-4">
-                                                        {spec?.bike_spec_values?.map((item) => (
-                                                            <div key={item?.name}>
-                                                                <p className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1">
-                                                                    {item?.name}
-                                                                </p>
-                                                                <p className="text-base font-medium text-zinc-900 dark:text-zinc-200 leading-relaxed">
-                                                                    {item?.value}
-                                                                </p>
-                                                            </div>
-                                                        ))}
-
-                                                    </div>
+                                                {/* Spec Values */}
+                                                <div className="space-y-4">
+                                                    {spec?.bike_spec_values?.map((item) => (
+                                                        <div key={item?.name}>
+                                                            <p className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1">
+                                                                {item?.name}
+                                                            </p>
+                                                            <p className="text-base font-medium text-zinc-900 dark:text-zinc-200 leading-relaxed">
+                                                                {item?.value}
+                                                            </p>
+                                                        </div>
+                                                    ))}
 
                                                 </div>
 
-                                            ))}
+                                            </div>
 
-                                        </div>
-                                    ) : (
-                                        <div className="pb-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                            {accessorySpecs.map((spec) => (
-                                                <div
-                                                    key={spec.label}
-                                                    className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/50"
-                                                >
-                                                    <p className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1">
-                                                        {spec.label}
-                                                    </p>
-                                                    <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                                        {spec.value}
-                                                    </p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
+                                        ))}
+
+                                    </div>
 
                                 </motion.div>
 
@@ -228,6 +190,24 @@ export function ProductDetails({ product, activeAccordion, toggleAccordion }: Pr
 
 
             </div>
+
+
+
+            {/* 3. Product Posters Slider (Card Images) */}
+            {posters?.length > 0 && (
+                <div className="px-1 sm:px-2 pt-2">
+                    <ProductPosterSlider posters={posters?.map(p => ({ image: p?.poster, title: p?.title, description: p?.description }))} />
+                </div>
+            )}
+
+
+
+            {/* 4. Video Section (if available) */}
+            {videoId && (
+                <div>
+                    <ProductVideo videoId={videoId} />
+                </div>
+            )}
 
 
         </div>

@@ -61,54 +61,54 @@ export default function SearchModal({ open, onOpenChange }: SearchModalProps) {
     const [isSearching, setIsSearching] = useState(false);
     const [searchResults, setSearchResults] = useState<(BikeProduct | AccessoryProduct)[]>([]);
 
-    // Debounce search query
+    // Debounce & live search API query
     useEffect(() => {
-        const handler = setTimeout(() => {
-            setDebouncedQuery(searchQuery.trim());
-        }, 300);
-        return () => clearTimeout(handler);
-    }, [searchQuery]);
-
-    // Live search API query
-    useEffect(() => {
-        if (!debouncedQuery) {
-            setSearchResults([]);
-            setIsSearching(false);
-            return;
-        }
-
+        const trimmed = searchQuery.trim();
         let isMounted = true;
-        setIsSearching(true);
 
-        CommonApi('GET', `/product/products-filtered/?name=${encodeURIComponent(debouncedQuery)}`)
-            .then((res: unknown) => {
-                if (!isMounted) return;
-                const data = res as { results?: (BikeProduct | AccessoryProduct)[] } | (BikeProduct | AccessoryProduct)[];
-                const items = Array.isArray((data as { results?: (BikeProduct | AccessoryProduct)[] })?.results)
-                    ? (data as { results: (BikeProduct | AccessoryProduct)[] }).results
-                    : Array.isArray(data)
-                    ? data
-                    : [];
-                setSearchResults(items);
-            })
-            .catch(() => {
-                if (!isMounted) return;
+        const handler = setTimeout(() => {
+            if (!isMounted) return;
+            setDebouncedQuery(trimmed);
+
+            if (!trimmed) {
                 setSearchResults([]);
-            })
-            .finally(() => {
-                if (isMounted) setIsSearching(false);
-            });
+                setIsSearching(false);
+                return;
+            }
+
+            setIsSearching(true);
+
+            CommonApi('GET', `/product/products-filtered/?name=${encodeURIComponent(trimmed)}`)
+                .then((res: unknown) => {
+                    if (!isMounted) return;
+                    const data = res as { results?: (BikeProduct | AccessoryProduct)[] } | (BikeProduct | AccessoryProduct)[];
+                    const items = Array.isArray((data as { results?: (BikeProduct | AccessoryProduct)[] })?.results)
+                        ? (data as { results: (BikeProduct | AccessoryProduct)[] }).results
+                        : Array.isArray(data)
+                        ? data
+                        : [];
+                    setSearchResults(items);
+                })
+                .catch(() => {
+                    if (!isMounted) return;
+                    setSearchResults([]);
+                })
+                .finally(() => {
+                    if (isMounted) setIsSearching(false);
+                });
+        }, 300);
 
         return () => {
             isMounted = false;
+            clearTimeout(handler);
         };
-    }, [debouncedQuery]);
+    }, [searchQuery]);
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
         if (searchQuery.trim()) {
             onOpenChange(false);
-            router.push(`/shop/bike?search=${encodeURIComponent(searchQuery.trim())}`);
+            router.push(`/shop/bike?name=${encodeURIComponent(searchQuery.trim())}`);
         }
     };
 
@@ -241,12 +241,6 @@ export default function SearchModal({ open, onOpenChange }: SearchModalProps) {
                                                                         />
                                                                     ) : (
                                                                         <span className="text-xs text-gray-400">No Image</span>
-                                                                    )}
-
-                                                                    {product.is_discount && Number(product.discount_percentage) > 0 && (
-                                                                        <div className="absolute top-2 right-2 bg-emerald-600 text-white px-2 py-0.5 rounded-full text-[10px] font-bold">
-                                                                            {product.discount_percentage}% OFF
-                                                                        </div>
                                                                     )}
                                                                 </div>
 

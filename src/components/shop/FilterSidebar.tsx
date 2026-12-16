@@ -32,7 +32,7 @@ const FilterSection = ({ title, isOpen = true, activeCount = 0, children }: Filt
     const [open, setOpen] = useState(isOpen || activeCount > 0);
 
     return (
-        <div className="border-b border-zinc-200 dark:border-zinc-800 py-5 last:border-0">
+        <div className="border-b border-zinc-200 dark:border-zinc-800 py-4 last:border-0">
             <button
                 type="button"
                 onClick={() => setOpen((prev) => !prev)}
@@ -137,7 +137,7 @@ const CheckboxFilterList = ({
                 </div>
             )}
 
-            <div className="space-y-2.5">
+            <div className="space-y-1.5">
                 {filteredOptions.length === 0 ? (
                     <p className="text-xs text-zinc-400 py-1">No matches found</p>
                 ) : (
@@ -146,14 +146,14 @@ const CheckboxFilterList = ({
                         return (
                             <label
                                 key={option}
-                                className="flex items-center gap-2.5 cursor-pointer group text-sm text-zinc-700 dark:text-zinc-300"
+                                className="flex items-start gap-2.5 cursor-pointer group text-sm text-zinc-700 dark:text-zinc-300 py-1 select-none"
                             >
                                 <Checkbox
-                                    className="hover:cursor-pointer border-2 border-zinc-400 dark:border-zinc-700"
+                                    className="mt-0.5 shrink-0 hover:cursor-pointer border-2 border-zinc-400 dark:border-zinc-600"
                                     checked={checked}
                                     onCheckedChange={() => onToggle(paramKey, option)}
                                 />
-                                <span className={cn("leading-snug", checked && "font-semibold text-zinc-950 dark:text-white")}>
+                                <span className={cn("min-w-0 flex-1 leading-snug break-words", checked && "font-semibold text-zinc-950 dark:text-white")}>
                                     {option}
                                 </span>
                             </label>
@@ -390,6 +390,8 @@ interface FilterSidebarProps {
         max: number
     ) => void;
     onClearAll: () => void;
+    totalCount?: number;
+    activeFilterCount?: number;
 }
 
 function buildAccessoryPresets(boundMin: number, boundMax: number) {
@@ -418,6 +420,8 @@ export default function FilterSidebar({
     onToggle,
     onSetRange,
     onClearAll,
+    totalCount,
+    activeFilterCount = 0,
 }: FilterSidebarProps) {
     const isChecked = (key: string, value: string) =>
         getParamValues(searchParams, key).includes(value);
@@ -480,6 +484,7 @@ export default function FilterSidebar({
                             options={categories}
                             isChecked={isChecked}
                             onToggle={onToggle}
+                            searchable
                         />
                     </FilterSection>
                 )}
@@ -841,35 +846,62 @@ export default function FilterSidebar({
     };
 
     return (
-        <div className={cn("bg-white dark:bg-zinc-900 h-full flex flex-col", className)}>
+        <div className={cn("bg-white dark:bg-zinc-900 h-full min-h-0 flex flex-col", className)}>
             {/* Mobile Header */}
-            <div className="flex items-center justify-between p-6 border-b border-zinc-200 dark:border-zinc-800 lg:hidden">
-                <h2 className="font-bold text-xl">Filters</h2>
-                <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close filters">
-                    <X className="w-6 h-6" />
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800 lg:hidden shrink-0">
+                <div className="flex items-center gap-2.5">
+                    <h2 className="font-bold text-lg tracking-tight">Filters</h2>
+                    {activeFilterCount > 0 && (
+                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold bg-black text-white dark:bg-white dark:text-black">
+                            {activeFilterCount}
+                        </span>
+                    )}
+                </div>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={onClose}
+                    aria-label="Close filters"
+                    className="rounded-full h-9 w-9"
+                >
+                    <X className="w-5 h-5" />
                 </Button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6 lg:p-0 lg:pr-6">
+            <div className="flex-1 min-h-0 overflow-y-auto thin-scroll overscroll-contain px-4 sm:px-5 py-2">
                 {isBike
                     ? renderBikeFilters(categoriesData)
                     : renderAccessoryFilters(categoriesData)}
             </div>
 
             {/* Footer */}
-            <div className="p-3 border-t border-zinc-200 dark:border-zinc-800 sticky bottom-0 bg-white dark:bg-zinc-900">
-                <Button
-                    variant="outline"
-                    size="lg"
-                    className="w-full border-zinc-400 dark:border-zinc-800 hover:border-zinc-600 dark:hover:border-zinc-600 hover:cursor-pointer"
-                    onClick={onClearAll}
-                >
-                    Clear All Filters
-                </Button>
+            <div className="shrink-0 px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+                <div className="hidden lg:block">
+                    <Button
+                        variant="outline"
+                        size="lg"
+                        className="w-full h-10 rounded-xl border-zinc-300 dark:border-zinc-700 hover:border-zinc-500 dark:hover:border-zinc-500 font-semibold text-sm hover:cursor-pointer"
+                        onClick={onClearAll}
+                    >
+                        Clear All Filters
+                    </Button>
+                </div>
 
-                <div className="lg:hidden mt-3">
-                    <Button size="lg" className="w-full" onClick={onClose}>
-                        Show Results
+                <div className="grid grid-cols-2 gap-2.5 lg:hidden">
+                    <Button
+                        variant="outline"
+                        size="lg"
+                        className="w-full h-11 rounded-xl border-zinc-300 dark:border-zinc-700 font-semibold text-sm hover:cursor-pointer"
+                        onClick={onClearAll}
+                    >
+                        Clear All
+                    </Button>
+                    <Button
+                        size="lg"
+                        className="w-full h-11 rounded-xl bg-black text-white dark:bg-white dark:text-black font-semibold text-sm hover:cursor-pointer"
+                        onClick={onClose}
+                    >
+                        {totalCount !== undefined ? `Show ${totalCount} Items` : "Show Results"}
                     </Button>
                 </div>
             </div>

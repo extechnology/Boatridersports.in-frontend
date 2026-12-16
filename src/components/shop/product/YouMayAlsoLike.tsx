@@ -150,13 +150,13 @@ export function YouMayAlsoLike() {
 
                         <SwiperSlide key={product.id} className="h-auto flex">
 
-                            <div className="w-full aspect-square flex">
+                            <div className="w-full flex">
 
                                 <ProductCard
                                     product={product}
                                     hideAddToCart
-                                    height="h-[520px] sm:h-[340px]"
-                                    className="h-full w-full border border-zinc-200 dark:border-zinc-800
+                                    height="h-full"
+                                    className="w-full border border-zinc-200 dark:border-zinc-800
                              shadow-sm hover:shadow-xl transition-shadow"
                                 />
 
